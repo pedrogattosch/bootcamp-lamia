@@ -1,94 +1,185 @@
-from functools import reduce # reduce precisa ser importado
+# ==< Funções básicas >==
+# Função com valores padrão, se não passar nada usa Pessoa e 20
+def saudacao(nome='Pessoa', idade=20):
+    print(f'Bom dia {nome}!\nVocê nem parece ter {idade} anos!')
 
-# Funções
-def saudacao(nome="pessoa"): # Parâmetro com valor padrão
-    print(f"Olá, {nome}!")
+# Só roda quando o arquivo é executado direto, não quando é importado
+if __name__ == '__main__':
+    saudacao('Ana', idade=30)
 
-saudacao() # Saída: Olá, pessoa!
-saudacao("Ana") # Saída: Olá, Ana!
+# return devolve o resultado para quem chamou a função
+def soma_e_multi(a, b, x):
+    return a + b * x
 
-def soma(a, b):
-    return (a + b) # Devolve o valor
+saudacao()
+saudacao('Maria')
+saudacao('Joao', 33)
+saudacao(idade=89)
 
-print(soma(2, 3)) # Saída: 5
+a = soma_e_multi(a=2, b=3, x=10) # Parâmetros nomeados podem vir em qualquer ordem
+b = soma_e_multi(x=20, a=1, b=5)
+print(a + b)
 
-def boa_tarde():
-    print("versão 1")
+# ==< Funções com *args e **kwargs >==
+# *nums recebe quantos valores quiser e guarda em uma tupla
+def soma(*nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total
 
-def boa_tarde(): # Não tem sobrecarga, substitui a anterior
-    print("versão 2")
+# **kwargs recebe parâmetros nomeados e guarda em um dicionário
+def resultado_final(**kwargs):
+    status = 'aprovado(a)' if kwargs['nota'] >= 7 else 'reprovado(a)'
+    return f'{kwargs["nome"]} foi {status}'
 
-boa_tarde() # Saída: versão 2
+print(soma(1))
+print(soma(1, 2, 3))
+print(soma(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
 
-# *args e **kwargs
-def soma_tudo(*nums): # Recebe como tupla
-    return sum(nums)
+print(resultado_final(nome='Pedro', nota=7.3))
 
-def aluno(**dados): # Recebe como dicionário
-    return f"{dados['nome']} tirou {dados['nota']}"
-
-print(soma_tudo(1, 2, 3, 4)) # Saída: 10
-print(aluno(nome="Pedro", nota=8)) # Saída: Pedro tirou 8
-
-# Função como objeto
+# ==< Programação funcional >==
 def soma(a, b):
     return a + b
 
-somar = soma # Função guardada em variável
-print(somar(2, 3)) # Saída: 5
+def sub(a, b):
+    return a - b
 
-def operacao(fn, a, b): # Função recebida como parâmetro
-    return fn(a, b)
+# Função também é objeto, então dá para guardar em variável
+somar = soma
+print(somar(3, 4))
 
-print(operacao(soma, 10, 5)) # Saída: 15
+# Recebe uma função como parâmetro e usa ela
+def operacao_aritmetica(fn, op1, op2):
+    return fn(op1, op2)
 
-def soma_parcial(a): # Retorna outra função
-    def concluir(b):
+resultado = operacao_aritmetica(soma, 13, 48)
+print(resultado)
+
+resultado = operacao_aritmetica(sub, 13, 48)
+print(resultado)
+
+# Função que devolve outra função
+def soma_parcial(a):
+    def concluir_soma(b):
         return a + b
-    return concluir
+    return concluir_soma
 
-soma_um = soma_parcial(1)
-print(soma_um(2), soma_um(3)) # Saída: 3 4
+# A primeira parte da conta fica guardada e é reaproveitada
+soma_1 = soma_parcial(1)
+r1 = soma_1(2)
+r2 = soma_1(3)
+r3 = soma_1(4)
 
-# Lambda, map, filter e reduce
-dobro = lambda x: x * 2 # Função de uma linha
-print(dobro(5)) # Saída: 10
+fn = soma_parcial(10)
+resultado_final = fn(12)
 
-notas = [6.4, 7.2, 5.4, 8.4]
-print(list(map(lambda n: n + 1, notas))) # Saída: [7.4, 8.2, 6.4, 9.4]
-print(list(filter(lambda n: n >= 7, notas))) # Saída: [7.2, 8.4]
-print(reduce(lambda a, b: a + b, notas)) # Saída: 27.4
+# Também dá para chamar direto
+resultado_final = soma_parcial(10)(12)
+print(resultado_final, r1, r2, r3)
 
-alunos = [{"nome": "Ana", "nota": 7.2}, {"nome": "Breno", "nota": 6.1}]
-aprovados = list(filter(lambda a: a["nota"] >= 7, alunos))
-print([a["nome"] for a in aprovados]) # Saída: ['Ana']
+# ==< Map e reduce >==
+# reduce precisa ser importado do functools
+from functools import reduce
 
-# List comprehension
-print([n + 1 for n in notas if n >= 7]) # Saída: [8.2, 9.4]
+# Devolve uma função que soma o delta na nota
+def somar_nota(delta):
+    def somar(nota):
+        return nota + delta
+    return somar
 
-# Classes
+notas = [6.4, 7.2, 5.8, 8.4]
+
+# map aplica a função em cada nota e cria uma lista nova sem mudar a original
+notas_finais = map(somar_nota(1.5), notas)
+notas_finais_2 = map(somar_nota(1.6), notas)
+print(list(notas_finais))
+print(list(notas_finais_2))
+
+def somar(a, b):
+    return a + b
+
+# reduce junta todos os valores em um só, aqui soma todas as notas começando do 0
+total = reduce(somar, notas, 0)
+print(total)
+
+# ==< Lambdas >==
+alunos = [
+    {'nome': 'Ana', 'nota': 7.2},
+    {'nome': 'Breno', 'nota': 8.1},
+    {'nome': 'Claudia', 'nota': 8.7},
+    {'nome': 'Pedro', 'nota': 6.4},
+    {'nome': 'Rafael', 'nota': 6.7},
+]
+
+# lambda é uma função de uma linha sem nome
+aluno_aprovado = lambda aluno: aluno['nota'] >= 7
+obter_nota = lambda aluno: aluno['nota']
+somar = lambda a, b: a + b
+
+# filter fica só com os aprovados, map pega as notas e reduce soma
+alunos_aprovados = list(filter(aluno_aprovado, alunos))
+notas_alunos_aprovados = list(map(obter_nota, alunos_aprovados))
+total = reduce(somar, notas_alunos_aprovados, 0)
+
+print(notas_alunos_aprovados)
+print(total / len(alunos_aprovados))
+
+# ==< List comprehension >==
+alunos = [
+    {'nome': 'Ana', 'nota': 7.2},
+    {'nome': 'Breno', 'nota': 8.1},
+    {'nome': 'Claudia', 'nota': 8.7},
+    {'nome': 'Pedro', 'nota': 6.4},
+    {'nome': 'Rafael', 'nota': 6.7},
+]
+
+somar = lambda a, b: a + b
+
+# List comprehension faz o filter e o map dentro dos colchetes
+alunos_aprovados = [aluno for aluno in alunos if aluno['nota'] >= 7]
+notas_alunos_aprovados = [aluno['nota'] for aluno in alunos_aprovados]
+total = reduce(somar, notas_alunos_aprovados, 0)
+
+print(notas_alunos_aprovados)
+print(total / len(alunos_aprovados))
+
+# ==< Classes >==
+# Classe é o molde, cada produto criado é um objeto
 class Produto:
-    def __init__(self, nome, preco, desconto=0): # Construtor
-        self.nome = nome # self é o próprio objeto
-        self.__preco = preco # __ deixa privado
-        self.desconto = desconto
+    # Construtor, roda quando o objeto é criado
+    def __init__(self, nome, preco=1.99, desc=0.0):
+        self.nome = nome
+        self.__preco = preco # Dois sublinhados deixam o atributo privado
+        self.desc = desc
 
+    # property deixa ler o preço como se fosse um atributo
     @property
-    def preco(self): # Lê como atributo
+    def preco(self):
         return self.__preco
 
+    # setter controla a alteração, só aceita preço maior que zero
     @preco.setter
-    def preco(self, novo): # Valida a alteração
-        if novo > 0:
-            self.__preco = novo
+    def preco(self, novo_preco):
+        if novo_preco > 0:
+            self.__preco = novo_preco
 
-    def preco_final(self): # Método
-        return self.__preco * (1 - self.desconto)
+    # Preço com desconto calculado na hora
+    @property
+    def preco_final(self):
+        return (1 - self.desc) * self.preco
 
-caneta = Produto("Caneta", 10, 0.1)
-caneta.preco = -5 # Ignorado pelo setter
-print(caneta.nome, caneta.preco, caneta.preco_final()) # Saída: Caneta 10 9.0
+p1 = Produto('Caneta', 5.99, 0.1)
+p2 = Produto('Caderno', 12.99, 0.2)
 
+p1.preco = 70
+p2.preco = -1.99
+
+print(p1.nome, p1.preco, p1.desc, p1.preco_final)
+print(p2.nome, p2.preco, p2.desc, p2.preco_final)
+
+# ==< Herança >==
 class Carro:
     def __init__(self):
         self.__velocidade = 0
@@ -97,40 +188,74 @@ class Carro:
     def velocidade(self):
         return self.__velocidade
 
-    def acelerar(self): # Aumenta 5
+    def acelerar(self):
         self.__velocidade += 5
         return self.__velocidade
 
-    def frear(self): # Diminui 5
+    def frear(self):
         self.__velocidade -= 5
         return self.__velocidade
 
-# Herança
-class Uno(Carro): # Herda tudo da classe Carro
+# Uno herda tudo do Carro sem mudar nada
+class Uno(Carro):
     pass
 
-class Ferrari(Carro): # Herda e muda o acelerar
+# Ferrari herda do Carro mas muda o jeito de acelerar
+class Ferrari(Carro):
     def acelerar(self):
-        super().acelerar() # super() chama o método da classe pai
+        super().acelerar() # super chama o acelerar da classe pai
         return super().acelerar()
 
-uno = Uno()
-print(uno.acelerar(), uno.acelerar(), uno.frear()) # Saída: 5 10 5
 
-ferrari = Ferrari()
-print(ferrari.acelerar(), ferrari.acelerar(), ferrari.frear()) # Saída: 10 20 15
+c1 = Carro()
+print(c1.acelerar())
+print(c1.frear())
 
-# Membros de classe
+c2 = Uno()
+print(c2.acelerar())
+print(c2.frear())
+
+c3 = Ferrari()
+print(c3.acelerar())
+print(c3.frear())
+
+# ==< Membros de classe >==
 class Contador:
-    total = 0 # Atributo da classe
+    contador = 0
+
+    # Método de instância, precisa de um objeto para ser chamado
+    def inst(self):
+        return 'Estou bem!'
+
+    # Método de instância que muda o contador só desse objeto
+    def inc_maluco(self):
+        self.contador += 1
+        return self.contador
+
+    # Método de classe, recebe a classe e mexe no atributo dela
+    @classmethod
+    def inc(cls):
+        cls.contador += 1
+        return cls.contador
 
     @classmethod
-    def incrementar(cls): # Usa a classe
-        cls.total += 1
-        return cls.total
+    def dec(cls):
+        cls.contador -= 1
+        return cls.contador
 
+    # Método estático, não usa a classe nem o objeto
     @staticmethod
-    def mais_um(n): # Não usa classe nem objeto
+    def mais_um(n):
         return n + 1
 
-print(Contador.incrementar(), Contador.mais_um(99)) # Saída: 1 100
+c1 = Contador()
+print(c1.inst())
+
+# inc_maluco cria um contador próprio no objeto, o da classe não muda
+print(c1.inc_maluco())
+
+# Tanto pela classe quanto pelo objeto o contador é o mesmo
+print(Contador.inc())
+print(Contador.dec())
+
+print(Contador.mais_um(99))
